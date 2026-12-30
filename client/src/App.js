@@ -71,6 +71,29 @@ function AppRoutes() {
 }
 
 // The main App component, which provides the router, auth context, and global chatbot
+function SampleRecords() {
+  const [rows, setRows] = React.useState(null);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/demo', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Unavailable');
+        return response.json();
+      })
+      .then(data => setRows(data.records))
+      .catch(() => { if (!controller.signal.aborted) setRows([]); });
+    return () => controller.abort();
+  }, []);
+  if (!rows) return <p role="status">Loading sample visits…</p>;
+  if (!rows.length) return <p role="status">Sample visits are temporarily unavailable. Please reload.</p>;
+  return rows.map(({label, visits}) => (
+    <details key={label} className="p-4 rounded-xl bg-indigo-50 my-4">
+      <summary className="cursor-pointer">{label} · {visits.length} sample {visits.length === 1 ? 'record' : 'records'}</summary>
+      {visits.map(month => <p key={month} className="my-2">{month} · Sample visit recorded</p>)}
+    </details>
+  ));
+}
+
 function App() {
   if (process.env.REACT_APP_PORTFOLIO === 'true') {
     return <Router><AuthProvider>
@@ -83,9 +106,7 @@ function App() {
           <Link to="/" className="text-indigo-700">← NeoVaccineMate</Link>
           <h1 className="text-3xl font-bold my-6">Family records demo</h1>
           <p>Explore two fictional profiles. Sign-in, email and record updates are disabled.</p>
-          {['Child A · 3 sample records','Child B · 1 sample record'].map((label,i) =>
-            <details key={label} className="p-4 rounded-xl bg-indigo-50 my-4"><summary className="cursor-pointer">{label}</summary>
-            {(i ? ['March'] : ['January','March','May']).map(month => <p key={month} className="my-2">{month} · Sample visit recorded</p>)}</details>)}
+          <SampleRecords />
           <a href="https://github.com/naynishsoni/NeoVaccineMate">View source on GitHub</a>
         </main>} />
       </Routes>
