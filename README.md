@@ -1,5 +1,9 @@
 # NeoVaccineMate
 
+[Live site](https://neovaccinemate.vercel.app) · [Interactive demo](https://neovaccinemate.vercel.app/demo/)
+
+The public demo uses fictional examples. Expand sample child profiles. Accounts, email and database writes are disabled.
+
 A vaccination tracker for families managing records for multiple children. Parents can keep each child's vaccination history and documents together. Administrators manage the vaccine list and export reports.
 
 ## Run locally
