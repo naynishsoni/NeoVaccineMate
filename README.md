@@ -2,7 +2,15 @@
 
 A vaccination tracker for families managing records for multiple children. Parents can keep each child's vaccination history and documents together. Administrators manage the vaccine list and export reports.
 
-> **Repository status** — This repository contains the project overview. The application source code is not included here yet.
+## Run locally
+
+Use Node.js 20 and a local development database. Copy `server/.env.example` to `server/.env`, set a unique JWT secret and configure test email credentials for OTP delivery.
+
+1. In [server](./server), run `npm ci` followed by `npm start`.
+2. In a second terminal, open [client](./client) and run `npm ci` followed by `npm start`.
+3. Use fictional profiles for testing. Review the seed script before using it on a disposable database.
+
+This is a student prototype. Vaccine schedules are illustrative and require professional review.
 
 ## How a family uses it
 
