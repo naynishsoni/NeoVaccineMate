@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 // --- Import All Components and Pages ---
@@ -72,6 +72,26 @@ function AppRoutes() {
 
 // The main App component, which provides the router, auth context, and global chatbot
 function App() {
+  if (process.env.REACT_APP_PORTFOLIO === 'true') {
+    return <Router><AuthProvider>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/faq" element={<FAQPage />} />
+        <Route path="*" element={<main className="max-w-xl mx-auto p-8 mt-12">
+          <Link to="/" className="text-indigo-700">← NeoVaccineMate</Link>
+          <h1 className="text-3xl font-bold my-6">Family records demo</h1>
+          <p>Explore two fictional profiles. Sign-in, email and record updates are disabled.</p>
+          {['Child A · 3 sample records','Child B · 1 sample record'].map((label,i) =>
+            <details key={label} className="p-4 rounded-xl bg-indigo-50 my-4"><summary className="cursor-pointer">{label}</summary>
+            {(i ? ['March'] : ['January','March','May']).map(month => <p key={month} className="my-2">{month} · Sample visit recorded</p>)}</details>)}
+          <a href="https://github.com/naynishsoni/NeoVaccineMate">View source on GitHub</a>
+        </main>} />
+      </Routes>
+      <Link className="fixed bottom-4 left-4 bg-indigo-900 text-white rounded-full px-4 py-2 z-50" to="/demo">Portfolio demo · View sample records →</Link>
+    </AuthProvider></Router>;
+  }
   return (
     <Router>
       <AuthProvider>

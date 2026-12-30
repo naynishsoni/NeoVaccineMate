@@ -92,4 +92,4 @@ const startScheduler = () => {
     console.log('✅ Email reminder scheduler started. Will run every day at 11:30 AM.');
 };
 
-module.exports = { startScheduler };
+module.exports = { startScheduler, checkAndSendReminders };

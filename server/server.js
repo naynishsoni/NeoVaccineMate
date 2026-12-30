@@ -1,13 +1,26 @@
 const express = require('express');
 const connectDB = require('./config/db');
 const cors = require('cors');
-const { startScheduler } = require('./services/scheduler'); // 1. Import the scheduler
+const { startScheduler, checkAndSendReminders } = require('./services/scheduler'); // 1. Import the scheduler
 require('dotenv').config();
 
 const app = express();
 
-// Connect to Database
-connectDB();
+// Reuse the connection across requests handled by a warm function.
+let connection;
+app.use('/api', async (req, res, next) => {
+    if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+        return res.status(503).json({msg: 'The database is not configured.'});
+    }
+    try {
+        if (!connection) connection = connectDB();
+        await connection;
+        next();
+    } catch {
+        connection = undefined;
+        res.status(503).json({msg: 'Database temporarily unavailable.'});
+    }
+});
 
 // Initialize Middleware
 app.use(cors());
@@ -24,8 +37,21 @@ app.use('/api/settings', require('./routes/settings'));
 
 const PORT = process.env.PORT || 5000;
 
-// Start the server and THEN start the scheduler
-app.listen(PORT, () => {
-    console.log(`🚀 Server started on port ${PORT}`);
-    startScheduler(); // <-- 2. START the scheduler from inside the callback
+app.get('/api/cron/reminders', async (req, res) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.headers.authorization !== 'Bearer ' + secret) {
+        return res.sendStatus(401);
+    }
+    if (process.env.ENABLE_REMINDERS !== 'true') return res.sendStatus(204);
+    await checkAndSendReminders();
+    res.sendStatus(204);
 });
+
+if (require.main === module && !process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log('Server started on port ' + PORT);
+        startScheduler();
+    });
+}
+
+module.exports = app;

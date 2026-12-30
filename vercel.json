@@ -1,0 +1,22 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix server && npm ci --prefix client",
+  "buildCommand": "if [ -z \"$MONGO_URI\" ]; then export REACT_APP_PORTFOLIO=true; fi; npm run build --prefix client",
+  "outputDirectory": "client/build",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api(?:/|$)).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "10 6 * * *"
+    }
+  ]
+}

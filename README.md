@@ -33,3 +33,9 @@ This is a student prototype. Vaccine schedules are illustrative and require prof
 A parent account can manage multiple children, so each vaccination record belongs to a specific child. This keeps siblings' histories separate while allowing a parent to use one login.
 
 [More projects by Naynish Soni](https://github.com/naynishsoni/Projects)
+
+## Vercel deployment
+
+Import the repository root. The React build uses the same origin as the Express API. Set MONGO_URI to a dedicated development Atlas database and set JWT_SECRET to a new random secret. Set EMAIL_USER and EMAIL_PASS privately to enable email delivery, then verify OTP delivery before sharing the link.
+
+Configure CRON_SECRET for the daily reminder endpoint. Reminders stay disabled on Vercel unless ENABLE_REMINDERS is set to true. Use only fictional records and test inboxes.

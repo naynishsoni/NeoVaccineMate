@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import PublicLayout from '../../components/PublicLayout'; // <-- 1. Use PublicLayout for the navbar
 import { FaUserShield } from 'react-icons/fa';
