@@ -5,6 +5,9 @@ const { startScheduler, checkAndSendReminders } = require('./services/scheduler'
 require('dotenv').config();
 
 const app = express();
+if (process.env.VERCEL && process.env.ENABLE_ACCOUNTS !== 'true') {
+    app.use('/api', require('./member'));
+}
 
 // Reuse the connection across requests handled by a warm function.
 let connection;

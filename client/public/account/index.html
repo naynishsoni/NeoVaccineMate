@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeoVaccineMate · My account</title>
+<style>
+*{box-sizing:border-box}body{--accent:#4338ca;--ink:#162538;margin:0;font:16px/1.55 system-ui,sans-serif;background:#f3f6fa;color:var(--ink)}
+main{width:min(100% - 32px,730px);margin:auto;padding:28px 0 60px}
+nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between;margin-bottom:36px}
+a{color:var(--accent);font-weight:650;text-decoration:none}nav a:first-child{font-size:22px;letter-spacing:-.8px}
+small,p,footer{color:#526274}p{margin:6px 0 18px}h1{font-size:clamp(28px,5vw,40px);line-height:1.14;letter-spacing:-1.4px;margin:8px 0}h2{font-size:21px;margin:0 0 8px;letter-spacing:-.55px}
+section{background:white;padding:clamp(18px,4vw,32px);border-radius:20px;margin:18px 0;border:1px solid #dfe6ed;box-shadow:0 4px 18px #22335505}
+button,select,input{font:inherit;border:1px solid #cbd4df;border-radius:10px;padding:11px 14px;background:white;color:var(--ink);max-width:100%}
+input:not([type=checkbox]),select{display:block;width:100%;margin:6px 0 15px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--accent);margin-right:10px}
+button{font-weight:600;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.55}label{display:block;font-weight:550}button:hover,a:hover{filter:brightness(.88)}.eyebrow{font-size:12px;font-weight:750;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent)}.item{padding:14px 0;border-top:1px solid #e1e7ed}.item button{font-size:14px;padding:6px 10px}
+[hidden]{display:none!important}output:not(:empty),#note:not(:empty){display:block;background:#e4f3ec;border-radius:10px;padding:14px;margin-top:14px;color:#174938}#note.bad{color:#881432;background:#fff0f0}footer{font-size:14px}#note{position:sticky;top:8px;z-index:3}
+</style></head>
+<body><main><nav><a href="/">NeoVaccineMate</a><div class="row"><a href="/demo/">Public demo</a><button hidden id="logout">Sign out</button></div></nav>
+<div class="eyebrow">Personal workspace</div><h1>Family visit tracker</h1>
+<p>Student project · Use fictional examples only. Do not enter real health information.</p>
+<div id="note" role="status"></div>
+<section id="gate"><h2>Sign in or create an account</h2><p>Use your email to get a six-digit code. Your first verified sign-in creates your account.</p>
+<form id="sign"><label>Email address<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+<label id="codebox" hidden>Verification code<input id="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></label>
+<div class="row"><button class="primary" id="send">Email me a code</button><button type="button" id="retry" hidden>Change email or resend</button></div>
+</form><small>Neon Auth handles email verification. Sign-in lasts up to 24 hours.</small></section>
+<div hidden id="private">
+<section><h2>Schedule a sample visit</h2><p>Use an alias. The app flags due visits each day. For device alerts, import a calendar reminder.</p>
+<form id="record"><label>Profile<select id="child"><option>Child A</option><option>Child B</option><option>Child C</option></select></label>
+<label>Visit type<select id="visit"><option>Routine visit</option><option>Vaccination visit</option><option>Follow-up</option></select></label>
+<label>Visit date<input type="date" id="date" min="2000-01-01" max="2099-12-31" required></label>
+<button class="primary">Save visit</button></form></section><section><h2>My visits</h2><div id="visits"></div></section></div>
+
+<footer>NeoVaccineMate · <a href="/">Home</a> · <a href="https://github.com/naynishsoni/NeoVaccineMate">Source code</a></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+function notify(text='',bad=false){$('note').textContent=text;$('note').className=bad?'bad':''}
+function show(state){
+  $('gate').hidden=!!state;$('private').hidden=$('logout').hidden=!state;
+  if(state) render(state);
+}
+async function call(action,data={}){
+  const r=await fetch('/api/member',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.cookie.split('; ').find(s=>s.startsWith('csrftoken='))?.split('=')[1]||''},body:JSON.stringify({...data,action})});
+  if(r.status===401){show(null);throw Error('Please sign in again.')}
+  if(!r.headers.get('content-type')?.includes('json'))throw Error('Please reload and try again.');
+  const d=await r.json();if(!r.ok)throw Error(d.error||'Please try again.');
+  if('signedIn' in d)show(d.signedIn?d.state:null);return d
+}
+async function run(fn){notify();const buttons=[...document.querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);try{await fn()}catch(e){notify(e.message,true)}finally{buttons.forEach(b=>b.disabled=false)}}
+function codeMode(on){$('email').readOnly=on;$('otp').required=on;$('codebox').hidden=$('retry').hidden=!on;$('send').textContent=on?'Verify and continue':'Email me a code';$('otp').value=''}
+$('retry').onclick=()=>{codeMode(false);notify()};
+$('sign').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const email=$('email').value.trim();
+ if($('codebox').hidden){await call('send',{email});codeMode(true);notify('Check your inbox and spam folder for the code.');$('otp').focus()}
+ else {await call('verify',{email,otp:$('otp').value});codeMode(false);$('sign').reset();notify('Signed in.')}
+})};
+$('logout').onclick=()=>run(async()=>{await call('logout');location.replace('/account/')});
+
+function calendar(v){
+ const day=v.date.replaceAll('-','');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NeoVaccineMate//Reminder//EN','BEGIN:VEVENT','UID:'+v._id+'@neovaccinemate.vercel.app','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+day,'SUMMARY:Sample visit reminder','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Upcoming visit','TRIGGER:-PT15H','END:VALARM','END:VEVENT','END:VCALENDAR',''];
+ const a=document.createElement('a');a.download='visit.ics';a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function render(s){
+ const root=$('visits');root.replaceChildren();if(!s.visits.length)root.textContent='No visits yet.';
+ for(const v of s.visits){
+ const box=document.createElement('div');box.className='item';const title=document.createElement('strong');title.textContent=v.child+' · '+v.visit;
+ const p=document.createElement('p');p.textContent=v.date+' · '+(v.done?'Completed':v.date<=s.today?'Due now':'Upcoming');
+ const row=document.createElement('div');row.className='row';function add(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b)}
+ if(!v.done){add('Mark completed',()=>run(()=>call('finish',{id:v._id})));add('Calendar reminder',()=>calendar(v))}
+ add('Remove',()=>{if(confirm('Remove this visit?'))run(()=>call('clear',{id:v._id}))});box.append(title,p,row);root.append(box)}
+}
+$('record').onsubmit=e=>{e.preventDefault();run(async()=>{await call('save',{child:$('child').value,date:$('date').value,visit:$('visit').value});notify('Visit saved.')})};
+
+run(()=>call('load'));
+</script></body></html>

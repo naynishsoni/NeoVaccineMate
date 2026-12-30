@@ -9,7 +9,11 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api(?:/|$)).*)",
+      "source": "/account",
+      "destination": "/account/index.html"
+    },
+    {
+      "source": "/((?!api(?:/|$)|account(?:/|$)).*)",
       "destination": "/index.html"
     }
   ],

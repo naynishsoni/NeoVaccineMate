@@ -105,11 +105,13 @@ function App() {
         <Route path="*" element={<main className="max-w-xl mx-auto p-8 mt-12">
           <Link to="/" className="text-indigo-700">← NeoVaccineMate</Link>
           <h1 className="text-3xl font-bold my-6">Family records demo</h1>
-          <p>Explore two fictional profiles. Sign-in, email and record updates are disabled.</p>
+          <p>Explore two fictional profiles. Open your account to schedule and track sample visits.</p>
+          <a className="text-indigo-700 underline" href="/account/">Sign in or register</a>
           <SampleRecords />
           <a href="https://github.com/naynishsoni/NeoVaccineMate">View source on GitHub</a>
         </main>} />
       </Routes>
+      <a href="/account/" className="fixed bottom-20 left-4 py-2 px-4 bg-white border rounded-full text-indigo-800 z-50">My account</a>
       <Link className="fixed bottom-4 left-4 bg-indigo-900 text-white rounded-full px-4 py-2 z-50" to="/demo">Portfolio demo · View sample records →</Link>
     </AuthProvider></Router>;
   }

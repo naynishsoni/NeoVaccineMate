@@ -1,8 +1,8 @@
 # NeoVaccineMate
 
-[Live site](https://neovaccinemate.vercel.app) · [Interactive demo](https://neovaccinemate.vercel.app/demo/)
+[Live site](https://neovaccinemate.vercel.app) · [Interactive demo](https://neovaccinemate.vercel.app/demo/) · [Account](https://neovaccinemate.vercel.app/account/)
 
-The public demo loads two fictional profiles through `GET /api/demo` from a separate MongoDB Atlas database. The application has read-only access to that database. Accounts, email and database writes are disabled.
+The public demo reads fictional samples. Schedule fictional visits, mark them complete and export a calendar event. The daily job flags due visits in the app. Email reminders are off.
 
 A vaccination tracker for families managing records for multiple children. Parents can keep each child's vaccination history and documents together. Administrators manage the vaccine list and export reports.
 
@@ -42,4 +42,6 @@ A parent account can manage multiple children, so each vaccination record belong
 
 Import the repository root. The React build uses the same origin as the Express API. For the demo, set MONGO_URI to a read-only database containing the `portfolio_samples` collection with `demo-a` and `demo-b` as document IDs. Each document needs a `label` and a `visits` array of month names. For a separate full development instance, use a dedicated writable test database, a new JWT_SECRET and ENABLE_ACCOUNTS=true. Set EMAIL_USER and EMAIL_PASS privately to enable email delivery, then verify OTP delivery before sharing the link.
 
-Configure CRON_SECRET for the daily reminder endpoint. Reminders stay disabled on Vercel unless ENABLE_REMINDERS is set to true. Use only fictional records and test inboxes.
+### Portfolio accounts
+
+The account page uses Neon Auth email codes for registration and sign-in. Use fictional records only. For a separate deployment, replace the origin and auth URL in  `server/member.js` and register the origin with your own Neon Auth instance. Set a unique random `MEMBER_SIGNING_KEY` and a separate `MEMBER_DATABASE_URL` as sensitive server variables. Use a MongoDB user with read/write permissions on the member database only. Set `CRON_SECRET` for the daily Vercel job.
